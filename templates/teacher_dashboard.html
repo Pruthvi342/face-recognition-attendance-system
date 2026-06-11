@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Dashboard</title>
+    <style>
+        body {
+            background: #000;
+            color: white;
+            text-align: center;
+            font-family: 'Arial', sans-serif;
+        }
+        h2 {
+            color: #00ffff;
+            margin-top: 20px;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        table {
+            margin: 30px auto;
+            border-collapse: collapse;
+            width: 80%;
+            box-shadow: 0 0 15px #00ffff;
+        }
+        th, td {
+            border: 1px solid #00ffff;
+            padding: 12px;
+            font-size: 16px;
+        }
+        th {
+            background-color: #111;
+            color: #00ffff;
+        }
+        tr:nth-child(even) {
+            background-color: #111;
+        }
+        tr:hover {
+            background-color: #222;
+        }
+        a {
+            color: #00ffff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        a:hover {
+            color: #fff;
+            text-shadow: 0 0 8px #00ffff;
+        }
+    </style>
+</head>
+<body>
+    <h2>Teacher Dashboard - All Students Attendance</h2>
+    <table>
+        <tr><th>Student Name</th><th>Date & Time</th></tr>
+        {% for name, time in records %}
+            <tr><td>{{ name }}</td><td>{{ time.strftime('%Y-%m-%d %H:%M:%S') }}</td></tr>
+        {% else %}
+            <tr><td colspan="2">No attendance records yet.</td></tr>
+        {% endfor %}
+    </table>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account - AI Face Attendance</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: black;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    .banner {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .moving-text {
+      width: 100%;
+      background-color: black;
+      color: #00ffcc;
+      font-size: 20px;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      box-sizing: border-box;
+      margin-top: 5px;
+    }
+
+    .moving-text span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: move 12s linear infinite;
+    }
+
+    @keyframes move {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .container {
+      width: 350px;
+      margin: 60px auto;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #00ffcc;
+    }
+
+    input, select {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 5px;
+    }
+
+    button {
+      background-color: #00ffcc;
+      color: black;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #00cc99;
+    }
+
+    .back-link {
+      margin-top: 15px;
+      color: #00ffcc;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <img src="{{ url_for('static', filename='kssem.jpg') }}" alt="KSSEM Banner" class="banner">
+
+  <div class="moving-text">
+    <span>K.S School of Engineering and Management – Department of Computer Science & Business System</span>
+  </div>
+
+  <div class="container">
+    <h2>Create Account</h2>
+    <form id="registerForm" action="{{ url_for('register') }}" method="POST">
+      <select id="role" name="role" required>
+        <option value="">Select Role</option>
+        <option value="teacher">Teacher</option>
+        <option value="student">Student</option>
+      </select><br>
+
+      <input type="text" name="name" placeholder="Name" required><br>
+      <input type="text" id="usnField" name="usn" placeholder="USN (Students only)" style="display:none;"><br>
+      <input type="password" name="password" placeholder="Password" required><br>
+      <button type="submit">Register</button>
+    </form>
+
+    <video id="camera" autoplay></video>
+
+    <div class="back-link">
+      <a href="{{ url_for('login') }}" style="color:#00ffcc;">Back to Login</a>
+    </div>
+  </div>
+
+  <script>
+    const roleSelect = document.getElementById("role");
+    const usnField = document.getElementById("usnField");
+    const video = document.getElementById("camera");
+
+    roleSelect.addEventListener("change", () => {
+      if (roleSelect.value === "student") {
+        usnField.style.display = "block";
+        startCamera();
+      } else {
+        usnField.style.display = "none";
+        stopCamera();
+      }
+    });
+
+    let stream = null;
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        video.style.display = "block";
+      } catch (err) {
+        alert("Unable to access camera");
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        const tracks = stream.getTracks();
+        tracks.forEach(track => track.stop());
+        video.style.display = "none";
+      }
+    }
+
+    // stop camera when leaving the page
+    window.addEventListener("beforeunload", stopCamera);
+  </script>
+
+</body>
+</html>

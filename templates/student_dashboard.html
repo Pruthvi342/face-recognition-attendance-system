@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        body {
+            background: #000;
+            color: white;
+            text-align: center;
+            font-family: 'Arial', sans-serif;
+        }
+        h2 {
+            color: #00ffff;
+            margin-top: 20px;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        h3 {
+            color: #00ffff;
+            text-shadow: 0 0 6px #00ffff;
+        }
+        table {
+            margin: 30px auto;
+            border-collapse: collapse;
+            width: 70%;
+            box-shadow: 0 0 15px #00ffff;
+        }
+        th, td {
+            border: 1px solid #00ffff;
+            padding: 12px;
+            font-size: 16px;
+        }
+        th {
+            background-color: #111;
+            color: #00ffff;
+        }
+        tr:nth-child(even) {
+            background-color: #111;
+        }
+        tr:hover {
+            background-color: #222;
+        }
+        a {
+            color: #00ffff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        a:hover {
+            color: #fff;
+            text-shadow: 0 0 8px #00ffff;
+        }
+        .btn {
+            background-color: transparent;
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover {
+            background-color: #00ffff;
+            color: #000;
+            box-shadow: 0 0 15px #00ffff;
+        }
+        video {
+            margin-top: 20px;
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            width: 50%;
+        }
+    </style>
+</head>
+<body>
+    <h2>Student Dashboard</h2>
+    <h3>Welcome, {{ name }} 👋</h3>
+
+    <div style="margin: 20px 0;">
+        <a href="{{ url_for('ai_teacher_page') }}" class="btn" style="text-decoration: none; display: inline-block; margin: 10px;">
+            🤖 Learn with AI Coding Teacher
+        </a>
+    </div>
+
+    <video id="camera" autoplay></video><br>
+    <button class="btn" id="markBtn">📸 Mark Attendance</button>
+
+    <h3>Your Attendance Records</h3>
+    <table>
+        <tr><th>Date & Time</th></tr>
+        {% for record in records %}
+            <tr>
+                <td>{{ record.timestamp.strftime('%d %b %Y – %I:%M %p') }}</td>
+            </tr>
+        {% else %}
+            <tr><td>No attendance records yet.</td></tr>
+        {% endfor %}
+    </table>
+
+    <a href="{{ url_for('logout') }}">Logout</a>
+
+    <script>
+        const video = document.getElementById('camera');
+        const markBtn = document.getElementById('markBtn');
+
+        // Start camera
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => video.srcObject = stream)
+            .catch(err => alert('Camera access denied. Please allow access.'));
+
+        // Capture and send face image
+        markBtn.onclick = async () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const image = canvas.toDataURL('image/jpeg');
+
+            const response = await fetch('/mark_attendance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image })
+            });
+
+            const result = await response.json();
+            alert(result.message);
+        };
+    </script>
+</body>
+</html>
